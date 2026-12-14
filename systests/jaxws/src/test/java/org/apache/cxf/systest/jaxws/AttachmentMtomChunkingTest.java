@@ -93,6 +93,11 @@ public class AttachmentMtomChunkingTest extends AbstractAttachmentChunkingTest {
 
     @Test
     public void testChunkingPartialLateFailure() throws IOException, DownloadFault_Exception {
+        // Not applicable when the URLConnection-based conduit is forced as the default: HttpURLConnection
+        // cannot signal a server failure that happens after the response has been committed (see CXF-9057).
+        if (org.apache.cxf.transport.http.HTTPTransportFactory.isForceURLConnectionConduit()) {
+            return;
+        }
         final JaxWsProxyFactoryBean factory = new JaxWsProxyFactoryBean();
         factory.setFeatures(List.of(new LoggingFeature()));
         factory.setServiceClass(Download.class);
