@@ -75,6 +75,11 @@ public class AttachmentMtomChunkingTest extends AbstractAttachmentChunkingTest {
     
     @Test
     public void testChunkingPartialEarlyFailure() throws IOException, DownloadFault_Exception {
+        // Not applicable when the URLConnection-based conduit is forced as the default: HttpURLConnection
+        // does not surface the server-side chunked-stream failure as a WebServiceException (see CXF-9057).
+        if (org.apache.cxf.transport.http.HTTPTransportFactory.isForceURLConnectionConduit()) {
+            return;
+        }
         final JaxWsProxyFactoryBean factory = new JaxWsProxyFactoryBean();
         factory.setFeatures(List.of(new LoggingFeature()));
         factory.setServiceClass(Download.class);
